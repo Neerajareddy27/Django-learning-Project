@@ -14,6 +14,8 @@ urlpatterns = [
     # path('orders/', views.order_list),
     # path('orders/', views.OrderListAPIView.as_view()),
     # path('user-orders/', views.UserOrderListAPIView.as_view() ,name='user-orders'),
+    path('reviews/', views.ReviewListCreateView.as_view()),
+    path('review-replies/', views.ReviewReplyListCreateView.as_view()),
 ]
 
 router = DefaultRouter()

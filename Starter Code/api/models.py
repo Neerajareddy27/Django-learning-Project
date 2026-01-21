@@ -51,3 +51,30 @@ class OrderItem(models.Model):
     
     def __str__(self):
         return f"{self.quantity} of {self.product.name} in Order {self.order.order_id}" 
+    
+
+class Review(models.Model):
+    class RatingChoices(models.IntegerChoices):
+        ONE = 1, '1'
+        TWO = 2, '2'
+        THREE = 3, '3'
+        FOUR = 4, '4'
+        FIVE = 5, '5'
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reviews')
+    rating = models.PositiveIntegerField(choices=RatingChoices.choices)
+    comment = models.TextField(blank=True, null= True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return f"Review by {self.user.username} for {self.product.name}" 
+    
+    
+class ReviewReply(models.Model):
+    review = models.ForeignKey(Review, on_delete=models.CASCADE, related_name='replies')
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    comment = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return f"Reply by {self.user.username} to Review {self.review.id}"    

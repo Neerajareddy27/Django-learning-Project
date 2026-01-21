@@ -4,15 +4,20 @@ from django.views.decorators.vary import vary_on_cookie, vary_on_headers
 
 from django.db.models import Max
 from django.http import JsonResponse
-from api.serializers import ProductSerializer,OrderSerializer, ProductInfoSerializer
-from api.models import Product,Order
+from api.serializers import ProductSerializer,OrderSerializer, ProductInfoSerializer, ProductReviewSerializer, ReviewReplySerializer
+from api.models import Product,Order, Review, ReviewReply
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, viewsets
-from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
+from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny, IsAuthenticatedOrReadOnly
+from rest_framework.authentication import BasicAuthentication, SessionAuthentication
 from rest_framework.views import APIView
 from rest_framework.pagination import PageNumberPagination, LimitOffsetPagination
+
+class CsrfExemptSessionAuthentication(SessionAuthentication):
+    def enforce_csrf(self, request):
+        return  # To not perform the csrf check previously happening
 
 #Class based view for listing products
 class ProductListAPIView(generics.ListAPIView):
@@ -129,3 +134,22 @@ class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.prefetch_related('items','items__product').all()
     serializer_class = OrderSerializer
     permission_classes = [AllowAny]
+    
+    
+class ReviewListCreateView(generics.ListCreateAPIView):
+    queryset = Review.objects.all()
+    serializer_class = ProductReviewSerializer
+    authentication_classes = [CsrfExemptSessionAuthentication, BasicAuthentication]
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user) 
+        
+class ReviewReplyListCreateView(generics.ListCreateAPIView):
+    queryset = ReviewReply.objects.all() 
+    serializer_class = ReviewReplySerializer
+    authentication_classes = [CsrfExemptSessionAuthentication, BasicAuthentication]
+    permission_classes = [IsAuthenticatedOrReadOnly]
+    
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)        

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Product, Order, OrderItem
+from .models import Product, Order, OrderItem, Review, ReviewReply
 
 class ProductSerializer(serializers.ModelSerializer):
     class Meta:
@@ -53,4 +53,34 @@ class OrderSerializer(serializers.ModelSerializer):
 class ProductInfoSerializer(serializers.Serializer):
     product = ProductSerializer(many=True)
     count = serializers.IntegerField()
-    max_price = serializers.FloatField()         
+    max_price = serializers.FloatField()
+    
+class ProductReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        fields = (
+            'user',
+            'product',
+            'rating',
+            'comment',
+            'created_at',
+        )  
+        read_only_fields = ('user','created_at')  
+        
+    def create(self, validated_data):
+        return Review.objects.create(**validated_data)  
+    
+    
+class ReviewReplySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ReviewReply
+        fields = (
+            'review',
+            'user',
+            'comment',
+            'created_at',
+        )   
+        read_only_fields = ('user','created_at')    
+        
+    def create(self, validated_data):
+        return ReviewReply.objects.create(**validated_data)    

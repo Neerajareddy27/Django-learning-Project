@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from django.utils import lorem_ipsum
-from api.models import User, Product, Order, OrderItem
+from api.models import User, Product, Order, OrderItem, Review
 
 class Command(BaseCommand):
     help = 'Creates application data'
@@ -39,3 +39,13 @@ class Command(BaseCommand):
                 OrderItem.objects.create(
                     order=order, product=product, quantity=random.randint(1,3)
                 )
+                
+        for product in products:
+            # create between 0 to 5 reviews per product
+            for _ in range(random.randint(0,5)):
+                Review.objects.create(
+                    user=user,
+                    product=product,
+                    rating=random.randint(1,5),
+                    comment=lorem_ipsum.sentence(),
+                )    
